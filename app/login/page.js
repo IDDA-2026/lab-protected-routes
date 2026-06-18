@@ -1,4 +1,5 @@
 import LoginForm from "@/components/LoginForm";
+import { Suspense } from "react";
 
 export const metadata = {
   title: "Sign in — PostHub",
@@ -7,7 +8,9 @@ export const metadata = {
 export default function LoginPage() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <LoginForm />
+      <Suspense>
+        <LoginForm />
+      </Suspense>
     </div>
   );
 }

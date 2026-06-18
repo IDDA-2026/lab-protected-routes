@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-// Right now ANYONE can open /posts, even when they are logged out. That is the
-// first thing you will fix: wrap this page so only authenticated users see it.
-//
-// There is also no way to delete a post yet. Admins should get a delete button
-// on each card. Normal users should not even see it.
+import { useAuth } from "@/context/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 export default function PostsPage() {
+  return (
+    <ProtectedRoute>
+      <PostsContent />
+    </ProtectedRoute>
+  );
+}
+
+function PostsContent() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetch("https://jsonplaceholder.typicode.com/posts")
@@ -18,6 +23,10 @@ export default function PostsPage() {
       .then((data) => setPosts(data.slice(0, 12)))
       .finally(() => setLoading(false));
   }, []);
+
+  function handleDelete(id) {
+    setPosts((prev) => prev.filter((post) => post.id !== id));
+  }
 
   if (loading) {
     return (
@@ -42,11 +51,14 @@ export default function PostsPage() {
               {post.title}
             </h2>
             <p className="mt-2 flex-1 text-sm text-slate-600">{post.body}</p>
-            {/*
-              An admin-only delete button belongs here.
-              Deleting can just remove the post from local state,
-              jsonplaceholder does not really store the change.
-            */}
+            {user?.role === "ADMIN" && (
+              <button
+                onClick={() => handleDelete(post.id)}
+                className="mt-4 self-end rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200"
+              >
+                Delete
+              </button>
+            )}
           </article>
         ))}
       </div>

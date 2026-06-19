@@ -14,6 +14,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // On first load we ask the backend "who am I?" (GET /me). The browser sends
   // the auth cookie along automatically. If it answers with a user, we are
@@ -44,21 +45,33 @@ export function AuthProvider({ children }) {
   // Logout has to happen on the backend: only it can clear an httpOnly cookie.
   // We ask it to, then drop the user from context either way.
   async function logout() {
+    setLoggingOut(true);
     try {
       await apiFetch("/logout", { method: "POST" });
     } catch {
       // ignore: we still want to clear the UI even if the call fails
+    } finally {
+      setUser(null);
+      setLoggingOut(false);
     }
-    setUser(null);
   }
 
   const value = {
     user,
     isAuthenticated: !!user,
     loading,
+    loggingOut,
     login,
     logout,
   };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      </div>
+    );
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

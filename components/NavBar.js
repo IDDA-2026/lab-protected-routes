@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
-// This navbar is DUMB on purpose. It shows the same links no matter who is
-// looking, even when nobody is logged in. Part of your job is to make it adapt
-// to the auth state: show the user's name + role and a "Sign Out" button when
-// they are logged in, and just a "Login" link when they are not.
-//
-// Hint: this is a client component, so you can already call useAuth() in here.
+function navLinkClass(pathname, href) {
+  const isActive = pathname === href;
+  return isActive
+    ? "font-medium text-indigo-600"
+    : "text-slate-600 transition-colors hover:text-indigo-600";
+}
 
 export default function NavBar() {
+  const pathname = usePathname();
+  const { user, isAuthenticated, loading, loggingOut, logout } = useAuth();
+
   return (
     <nav className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -18,25 +23,41 @@ export default function NavBar() {
         </Link>
 
         <div className="flex items-center gap-4 text-sm">
-          <Link
-            href="/posts"
-            className="text-slate-600 transition-colors hover:text-indigo-600"
-          >
+          <Link href="/posts" className={navLinkClass(pathname, "/posts")}>
             Posts
           </Link>
-          <Link
-            href="/admin"
-            className="text-slate-600 transition-colors hover:text-indigo-600"
-          >
+          <Link href="/admin" className={navLinkClass(pathname, "/admin")}>
             Admin
           </Link>
-          <Link
-            href="/login"
-            className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white
-                       transition-colors hover:bg-indigo-700"
-          >
-            Login
-          </Link>
+
+          {loading ? (
+            <div className="h-8 w-28 animate-pulse rounded-lg bg-slate-100" />
+          ) : isAuthenticated && user ? (
+            <>
+              <span className="text-slate-600">
+                {user.name}
+                <span className="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">
+                  {user.role}
+                </span>
+              </span>
+              <button
+                onClick={logout}
+                disabled={loggingOut}
+                className="font-medium text-red-500 transition-colors hover:text-red-700 disabled:opacity-60"
+              >
+                {loggingOut ? "Signing out..." : "Sign Out"}
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className={`rounded-lg px-4 py-2 font-medium text-white transition-colors hover:bg-indigo-700 ${
+                pathname === "/login" ? "bg-indigo-700" : "bg-indigo-600"
+              }`}
+            >
+              Login
+            </Link>
+          )}
         </div>
       </div>
     </nav>

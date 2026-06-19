@@ -1,4 +1,5 @@
-import LoginForm from "@/components/LoginForm";
+import { Suspense } from "react";
+import LoginPageClient from "@/components/LoginPageClient";
 
 export const metadata = {
   title: "Sign in — PostHub",
@@ -6,8 +7,14 @@ export const metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <LoginForm />
-    </div>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[70vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+        </div>
+      }
+    >
+      <LoginPageClient />
+    </Suspense>
   );
 }

@@ -1,10 +1,6 @@
-// WARNING: as it stands, this whole page is wide open. Type /admin in the URL
-// bar while logged out (or as a normal USER) and you can read all of it. None of
-// the people below are real, but the point stands: this is back office content
-// that only an ADMIN should ever see.
-//
-// Your job: protect this route AND gate it behind the "ADMIN" role, so a normal
-// user gets an "Access Denied" message instead of the panel.
+"use client";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 const FAKE_USERS = [
   { id: 1, name: "Demo User", email: "demo@ironhack.com", role: "USER" },
@@ -13,7 +9,7 @@ const FAKE_USERS = [
   { id: 4, name: "Linus T.", email: "linus@ironhack.com", role: "USER" },
 ];
 
-export default function AdminPage() {
+function AdminPanel() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-3xl font-bold text-slate-900">Admin Panel</h1>
@@ -72,5 +68,13 @@ export default function AdminPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <ProtectedRoute requiredRole="ADMIN">
+      <AdminPanel />
+    </ProtectedRoute>
   );
 }

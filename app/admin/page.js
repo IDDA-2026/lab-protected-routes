@@ -5,6 +5,9 @@
 //
 // Your job: protect this route AND gate it behind the "ADMIN" role, so a normal
 // user gets an "Access Denied" message instead of the panel.
+"use client";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 
 const FAKE_USERS = [
   { id: 1, name: "Demo User", email: "demo@ironhack.com", role: "USER" },
@@ -13,7 +16,7 @@ const FAKE_USERS = [
   { id: 4, name: "Linus T.", email: "linus@ironhack.com", role: "USER" },
 ];
 
-export default function AdminPage() {
+function AdminPanel() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-3xl font-bold text-slate-900">Admin Panel</h1>
@@ -72,5 +75,34 @@ export default function AdminPage() {
         </button>
       </div>
     </div>
+  );
+}
+function AdminContent() {
+  const { user } = useAuth();
+
+  if (user.role !== "ADMIN") {
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-12">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+          <h1 className="text-2xl font-bold text-red-700">
+            Access Denied
+          </h1>
+
+          <p className="mt-2 text-red-600">
+            You do not have permission to access the admin panel.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return <AdminPanel />;
+}
+
+export default function AdminPage() {
+  return (
+    <ProtectedRoute>
+      <AdminContent />
+    </ProtectedRoute>
   );
 }

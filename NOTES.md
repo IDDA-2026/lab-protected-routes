@@ -42,3 +42,9 @@ What would you add or clean up next? (Redirect after login, active link
 highlighting, real delete against a backend, nicer access-denied page...)
 
 _your answer_
+
+I chose Option A because the application currently has only one admin page.
+Keeping the role check inside the page makes the authorization logic simple
+and easy to follow. If the application grew to multiple admin pages, I would
+move the role check into ProtectedRoute using a requiredRole prop to avoid
+duplicating the same logic.

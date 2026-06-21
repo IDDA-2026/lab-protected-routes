@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 
 // Right now ANYONE can open /posts, even when they are logged out. That is the
 // first thing you will fix: wrap this page so only authenticated users see it.
@@ -11,6 +13,7 @@ import { useEffect, useState } from "react";
 export default function PostsPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetch("https://jsonplaceholder.typicode.com/posts")
@@ -27,8 +30,13 @@ export default function PostsPage() {
     );
   }
 
+  function handleDelete(id) {
+    setPosts((p) => p.filter((x) => x.id !== id));
+  }
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <ProtectedRoute>
+      <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-3xl font-bold text-slate-900">Posts</h1>
       <p className="mt-1 text-slate-600">The latest from the team feed.</p>
 
@@ -42,14 +50,20 @@ export default function PostsPage() {
               {post.title}
             </h2>
             <p className="mt-2 flex-1 text-sm text-slate-600">{post.body}</p>
-            {/*
-              An admin-only delete button belongs here.
-              Deleting can just remove the post from local state,
-              jsonplaceholder does not really store the change.
-            */}
+            {user?.role === "ADMIN" && (
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={() => handleDelete(post.id)}
+                  className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+                >
+                  Delete
+                </button>
+              </div>
+            )}
           </article>
         ))}
       </div>
     </div>
+    </ProtectedRoute>
   );
 }

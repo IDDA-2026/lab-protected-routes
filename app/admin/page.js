@@ -6,6 +6,11 @@
 // Your job: protect this route AND gate it behind the "ADMIN" role, so a normal
 // user gets an "Access Denied" message instead of the panel.
 
+"use client";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+
+
 const FAKE_USERS = [
   { id: 1, name: "Demo User", email: "demo@ironhack.com", role: "USER" },
   { id: 2, name: "Ada Admin", email: "admin@ironhack.com", role: "ADMIN" },
@@ -15,6 +20,7 @@ const FAKE_USERS = [
 
 export default function AdminPage() {
   return (
+    <ProtectedRoute allowedRoles={["ADMIN"]}>
     <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-3xl font-bold text-slate-900">Admin Panel</h1>
       <p className="mt-1 text-slate-600">
@@ -72,5 +78,6 @@ export default function AdminPage() {
         </button>
       </div>
     </div>
+    </ProtectedRoute>
   );
 }

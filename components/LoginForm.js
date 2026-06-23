@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,9 +22,9 @@ export default function LoginForm() {
 
     try {
       await login(email, password);
-      // After login succeeds we send the user to the posts page.
-      // (Sending them back to where they came from is a stretch goal.)
-      router.push("/posts");
+      // Safe internal redirect check to prevent open-redirect issues
+      const target = redirect && redirect.startsWith("/") ? redirect : "/posts";
+      router.push(target);
     } catch {
       setError("Wrong email or password, or the backend is not running.");
     } finally {

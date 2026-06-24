@@ -13,9 +13,12 @@ const FAKE_USERS = [
   { id: 4, name: "Linus T.", email: "linus@ironhack.com", role: "USER" },
 ];
 
+import ProtectedRoute from "@/components/ProtectedRoute";
+
 export default function AdminPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <ProtectedRoute requiredRole="ADMIN">
+      <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-3xl font-bold text-slate-900">Admin Panel</h1>
       <p className="mt-1 text-slate-600">
         Manage users, settings, and the dangerous buttons.
@@ -71,6 +74,7 @@ export default function AdminPage() {
           Delete everything
         </button>
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 }

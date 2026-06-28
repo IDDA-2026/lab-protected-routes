@@ -1,15 +1,11 @@
 "use client";
 
 import Link from "next/link";
-
-// This navbar is DUMB on purpose. It shows the same links no matter who is
-// looking, even when nobody is logged in. Part of your job is to make it adapt
-// to the auth state: show the user's name + role and a "Sign Out" button when
-// they are logged in, and just a "Login" link when they are not.
-//
-// Hint: this is a client component, so you can already call useAuth() in here.
+import { useAuth } from "@/context/AuthContext";
 
 export default function NavBar() {
+  const { user, isAuthenticated, logout } = useAuth();
+
   return (
     <nav className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -24,19 +20,35 @@ export default function NavBar() {
           >
             Posts
           </Link>
+
           <Link
             href="/admin"
             className="text-slate-600 transition-colors hover:text-indigo-600"
           >
             Admin
           </Link>
-          <Link
-            href="/login"
-            className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white
-                       transition-colors hover:bg-indigo-700"
-          >
-            Login
-          </Link>
+
+          {isAuthenticated ? (
+            <>
+              <span className="text-slate-600">
+                {user.name} ({user.role})
+              </span>
+
+              <button
+                onClick={logout}
+                className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white transition-colors hover:bg-indigo-700"
+            >
+              Login
+            </Link>
+          )}
         </div>
       </div>
     </nav>

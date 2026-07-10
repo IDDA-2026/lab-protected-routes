@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import Spinner from "@/components/Spinner";
 
-// Right now ANYONE can open /posts, even when they are logged out. That is the
-// first thing you will fix: wrap this page so only authenticated users see it.
-//
-// There is also no way to delete a post yet. Admins should get a delete button
-// on each card. Normal users should not even see it.
-
-export default function PostsPage() {
+// The feed lives in its own component so that it only mounts once ProtectedRoute
+// has decided the user is allowed in. If the fetch lived in the exported page,
+// it would fire even for a logged out visitor on their way to /login.
+function PostsFeed() {
+  const { user } = useAuth();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const isAdmin = user.role === "ADMIN";
 
   useEffect(() => {
     fetch("https://jsonplaceholder.typicode.com/posts")
@@ -19,13 +22,13 @@ export default function PostsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-      </div>
-    );
+  // jsonplaceholder only pretends to delete, so we drop the post from local
+  // state and do not bother calling DELETE.
+  function handleDelete(id) {
+    setPosts((current) => current.filter((post) => post.id !== id));
   }
+
+  if (loading) return <Spinner label="Loading posts" />;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
@@ -42,14 +45,35 @@ export default function PostsPage() {
               {post.title}
             </h2>
             <p className="mt-2 flex-1 text-sm text-slate-600">{post.body}</p>
-            {/*
-              An admin-only delete button belongs here.
-              Deleting can just remove the post from local state,
-              jsonplaceholder does not really store the change.
-            */}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => handleDelete(post.id)}
+                className="mt-4 self-start rounded-lg border border-red-200 bg-red-50 px-3 py-1.5
+                           text-sm font-medium text-red-700 transition-colors
+                           hover:border-red-300 hover:bg-red-100"
+              >
+                Delete
+              </button>
+            )}
           </article>
         ))}
       </div>
+
+      {posts.length === 0 && (
+        <p className="mt-8 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+          Nothing left. You deleted every post.
+        </p>
+      )}
     </div>
+  );
+}
+
+export default function PostsPage() {
+  return (
+    <ProtectedRoute>
+      <PostsFeed />
+    </ProtectedRoute>
   );
 }

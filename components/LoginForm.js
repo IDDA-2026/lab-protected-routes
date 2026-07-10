@@ -1,12 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+
+const DEFAULT_DESTINATION = "/posts";
+
+/**
+ * `?redirect=` arrives from the URL bar, so anyone can put anything in it.
+ * Only same-site absolute paths are allowed through. In particular "//evil.com"
+ * is a protocol-relative URL that the browser would happily treat as another
+ * origin, so a leading "/" alone is not enough of a check.
+ */
+function safeDestination(target) {
+  if (!target) return DEFAULT_DESTINATION;
+  if (!target.startsWith("/") || target.startsWith("//")) {
+    return DEFAULT_DESTINATION;
+  }
+  return target;
+}
 
 export default function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,12 +37,12 @@ export default function LoginForm() {
 
     try {
       await login(email, password);
-      // After login succeeds we send the user to the posts page.
-      // (Sending them back to where they came from is a stretch goal.)
-      router.push("/posts");
+      // Send them back where ProtectedRoute bounced them from, e.g.
+      // /login?redirect=%2Fadmin, and fall back to the feed otherwise.
+      // replace(), so the back button does not return to the login form.
+      router.replace(safeDestination(searchParams.get("redirect")));
     } catch {
       setError("Wrong email or password, or the backend is not running.");
-    } finally {
       setIsLoading(false);
     }
   }
